@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do App</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4eb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #c2185b;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(194, 24, 91, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #d81b60;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(194, 24, 91, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #c2185b;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #f8bbd0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #ec407a;
+            box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.1);
+        }
+
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: #f8bbd0;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ec407a, #d81b60);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #d81b60, #c2185b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(216, 27, 96, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #ab47bc, #8e24aa);
+            color: white;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-ai:hover:not(:disabled) {
+            background: linear-gradient(135deg, #8e24aa, #7b1fa2);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(142, 36, 170, 0.3);
+        }
+
+        .btn-ai:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, #64b5f6, #2196f3);
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #e53935, #c62828);
+        }
+
+        /* AI Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fce4ec;
+            border-radius: 12px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            background: white;
+            color: #d81b60;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #ec407a, #d81b60);
+            color: white;
+            border-color: #ec407a;
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: #fff0f5;
+        }
+
+        /* AI Suggestion Box */
+        .ai-suggestion {
+            background: #f3e5f5;
+            border: 2px solid #ab47bc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #7b1fa2;
+            font-weight: 600;
+        }
+
+        .ai-suggestion-text {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .ai-suggestion-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-accept {
+            flex: 1;
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+        }
+
+        .btn-accept:hover {
+            background: linear-gradient(135deg, #43a047, #388e3c);
+        }
+
+        .btn-reject {
+            flex: 1;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-reject:hover {
+            background: #e0e0e0;
+        }
+
+        /* Todo List Styles */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .todo-item {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(194, 24, 91, 0.1);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(194, 24, 91, 0.15);
+        }
+
+        .todo-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .todo-title {
+            color: #333;
+            font-size: 1.3rem;
+            font-weight: 600;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .todo-id {
+            color: #f8bbd0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-incomplete {
+            background: #ffe0f0;
+            color: #c2185b;
+        }
+
+        .status-complete {
+            background: #c8e6c9;
+            color: #388e3c;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Loading and Error States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #d81b60;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            border: 3px solid #f8bbd0;
+            border-top: 3px solid #ec407a;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e53935;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #d81b60;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .todo-item {
+                padding: 18px;
+            }
+
+            .todo-title {
+                font-size: 1.1rem;
+                min-width: 150px;
+            }
+
+            .todo-actions {
+                width: 100%;
+            }
+
+            .btn-small {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.7rem;
+            }
+
+            .form-container {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            .todo-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .todo-actions {
+                flex-direction: column;
+            }
+
+            .btn-small {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ My To-Do List ✨</h1>
+            <p class="subtitle">Stay organized and productive with AI</p>
+        </header>
+
+        <!-- Messages -->
+        <div id="message-container"></div>
+
+        <!-- Add Todo Form -->
+        <div class="form-container">
+            <!-- Mode Toggle -->
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="switchMode('manual')" id="manual-mode-btn">
+                    ✍️ Manual Entry
+                </button>
+                <button class="mode-btn" onclick="switchMode('ai')" id="ai-mode-btn">
+                    🤖 AI Suggestion
+                </button>
+            </div>
+
+            <!-- Manual Form -->
+            <form id="todo-form">
+                <div class="form-group">
+                    <label for="todo-input">What needs to be done?</label>
+                    <input 
+                        type="text" 
+                        id="todo-input" 
+                        name="title" 
+                        placeholder="Enter your task..." 
+                        required
+                        maxlength="100"
+                        autocomplete="off"
+                    >
+                </div>
+                <button type="submit" class="btn btn-primary" id="add-btn">
+                    Add Task
+                </button>
+            </form>
+
+            <!-- AI Form -->
+            <form id="ai-form" class="hidden">
+                <div class="form-group">
+                    <label for="ai-input">Describe your task idea</label>
+                    <textarea 
+                        id="ai-input" 
+                        placeholder="E.g., 'need to buy groceries for the week' or 'call mom about birthday plans'..."
+                        maxlength="300"
+                        autocomplete="off"
+                    ></textarea>
+                </div>
+                <button type="submit" class="btn btn-ai" id="ai-btn">
+                    ✨ Get AI Suggestion
+                </button>
+                
+                <!-- AI Suggestion Display -->
+                <div id="ai-suggestion-box" class="hidden"></div>
+            </form>
+        </div>
+
+        <!-- Todo List -->
+        <div id="todo-list" class="todo-list">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading your tasks...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '';
+
+        // DOM Elements
+        const todoForm = document.getElementById('todo-form');
+        const aiForm = document.getElementById('ai-form');
+        const todoInput = document.getElementById('todo-input');
+        const aiInput = document.getElementById('ai-input');
+        const todoList = document.getElementById('todo-list');
+        const messageContainer = document.getElementById('message-container');
+        const addBtn = document.getElementById('add-btn');
+        const aiBtn = document.getElementById('ai-btn');
+        const aiSuggestionBox = document.getElementById('ai-suggestion-box');
+        const manualModeBtn = document.getElementById('manual-mode-btn');
+        const aiModeBtn = document.getElementById('ai-mode-btn');
+
+        let currentSuggestion = null;
+
+        // Switch between manual and AI mode
+        function switchMode(mode) {
+            if (mode === 'manual') {
+                todoForm.classList.remove('hidden');
+                aiForm.classList.add('hidden');
+                manualModeBtn.classList.add('active');
+                aiModeBtn.classList.remove('active');
+                aiSuggestionBox.classList.add('hidden');
+            } else {
+                todoForm.classList.add('hidden');
+                aiForm.classList.remove('hidden');
+                manualModeBtn.classList.remove('active');
+                aiModeBtn.classList.add('active');
+            }
+        }
+
+        // Show message to user
+        function showMessage(message, type = 'success') {
+            messageContainer.innerHTML = `
+                <div class="${type}-message">
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                messageContainer.innerHTML = '';
+            }, 3000);
+        }
+
+        // Show loading state
+        function showLoading() {
+            todoList.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading your tasks...
+                </div>
+            `;
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            todoList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <p class="empty-state-text">No tasks yet. Add one above!</p>
+                </div>
+            `;
+        }
+
+        // Fetch all todos from backend
+        async function fetchTodos() {
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE}/api/todos`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch todos');
+                }
+                
+                const todos = await response.json();
+                renderTodos(todos);
+            } catch (error) {
+                console.error('Error fetching todos:', error);
+                todoList.innerHTML = `
+                    <div class="error-message">
+                        Failed to load tasks. Please refresh the page.
+                    </div>
+                `;
+            }
+        }
+
+        // Render todos to the page
+        function renderTodos(todos) {
+            if (todos.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            todoList.innerHTML = todos.map(todo => `
+                <div class="todo-item" data-id="${todo.id}">
+                    <div class="todo-header">
+                        <div>
+                            <span class="todo-id">#${todo.id}</span>
+                            <h3 class="todo-title">${escapeHtml(todo.title)}</h3>
+                        </div>
+                        <span class="status-badge ${todo.complete ? 'status-complete' : 'status-incomplete'}">
+                            ${todo.complete ? '✓ Completed' : '○ Incomplete'}
+                        </span>
+                    </div>
+                    <div class="todo-actions">
+                        <button 
+                            class="btn btn-small btn-update" 
+                            onclick="toggleTodo(${todo.id}, ${todo.complete})"
+                        >
+                            ${todo.complete ? 'Mark Incomplete' : 'Mark Complete'}
+                        </button>
+                        <button 
+                            class="btn btn-small btn-delete" 
+                            onclick="deleteTodo(${todo.id})"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add new todo (manual)
+        async function addTodo(event) {
+            event.preventDefault();
+            
+            const title = todoInput.value.trim();
+            
+            if (!title) {
+                showMessage('Please enter a task title', 'error');
+                return;
+            }
+
+            if (title.length > 100) {
+                showMessage('Task title is too long (max 100 characters)', 'error');
+                return;
+            }
+
+            try {
+                addBtn.disabled = true;
+                addBtn.textContent = 'Adding...';
+
+                const response = await fetch(`${API_BASE}/api/todos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ title })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to add todo');
+                }
+
+                todoInput.value = '';
+                showMessage('Task added successfully!');
+                await fetchTodos();
+            } catch (error) {
+                console.error('Error adding todo:', error);
+                showMessage('Failed to add task. Please try again.', 'error');
+            } finally {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Add Task';
+            }
+        }
+
+        // Get AI suggestion
+        async function getAiSuggestion(event) {
+            event.preventDefault();
+            
+            const description = aiInput.value.trim();
+            
+            if (!description) {
+                showMessage('Please describe your task', 'error');
+                return;
+            }
+
+            try {
+                aiBtn.disabled = true;
+                aiBtn.textContent = '🤖 Thinking...';
+
+                const response = await fetch(`${API_BASE}/api/ai/suggest-task`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ description })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to get suggestion');
+                }
+
+                currentSuggestion = data.suggestion;
+                displayAiSuggestion(data.suggestion);
+
+            } catch (error) {
+                console.error('Error getting AI suggestion:', error);
+                showMessage(error.message || 'Failed to get AI suggestion. Please try again.', 'error');
+            } finally {
+                aiBtn.disabled = false;
+                aiBtn.textContent = '✨ Get AI Suggestion';
+            }
+        }
+
+        // Display AI suggestion
+        function displayAiSuggestion(suggestion) {
+            aiSuggestionBox.innerHTML = `
+                <div class="ai-suggestion">
+                    <div class="ai-suggestion-header">
+                        🤖 AI Suggestion:
+                    </div>
+                    <div class="ai-suggestion-text">
+                        ${escapeHtml(suggestion)}
+                    </div>
+                    <div class="ai-suggestion-actions">
+                        <button class="btn btn-small btn-accept" onclick="acceptSuggestion()">
+                            ✓ Use This
+                        </button>
+                        <button class="btn btn-small btn-reject" onclick="rejectSuggestion()">
+                            ✗ Try Again
+                        </button>
+                    </div>
+                </div>
+            `;
+            aiSuggestionBox.classList.remove('hidden');
+        }
+
+        // Accept AI suggestion and add task
+        async function acceptSuggestion() {
+            if (!currentSuggestion) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/todos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ title: currentSuggestion })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to add todo');
+                }
+
+                aiInput.value = '';
+                currentSuggestion = null;
+                aiSuggestionBox.classList.add('hidden');
+                showMessage('AI-suggested task added successfully! 🎉');
+                await fetchTodos();
+            } catch (error) {
+                console.error('Error adding todo:', error);
+                showMessage('Failed to add task. Please try again.', 'error');
+            }
+        }
+
+        // Reject suggestion
+        function rejectSuggestion() {
+            currentSuggestion = null;
+            aiSuggestionBox.classList.add('hidden');
+            aiInput.focus();
+        }
+
+        // Toggle todo completion status
+        async function toggleTodo(id, currentStatus) {
+            try {
+                const response = await fetch(`${API_BASE}/api/todos/${id}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ complete: !currentStatus })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to update todo');
+                }
+
+                showMessage('Task updated!');
+                await fetchTodos();
+            } catch (error) {
+                console.error('Error updating todo:', error);
+                showMessage('Failed to update task. Please try again.', 'error');
+            }
+        }
+
+        // Delete todo
+        async function deleteTodo(id) {
+            if (!confirm('Are you sure you want to delete this task?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/todos/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete todo');
+                }
+
+                showMessage('Task deleted!');
+                await fetchTodos();
+            } catch (error) {
+                console.error('Error deleting todo:', error);
+                showMessage('Failed to delete task. Please try again.', 'error');
+            }
+        }
+
+        // Event Listeners
+        todoForm.addEventListener('submit', addTodo);
+        aiForm.addEventListener('submit', getAiSuggestion);
+
+        // Initialize app
+        fetchTodos();
+    </script>
+</body>
+
+</html>
